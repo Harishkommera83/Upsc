@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPSC Daily Study Checklist &amp; Records</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="UPSC Tracker" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M20 33l8 8 16-18' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .session-card {
+      transition: all 0.16s ease;
+    }
+    .session-card:hover {
+      border-color: #94a3b8;
+    }
+    .session-done {
+      background-color: #f0fdf4;
+      border-color: #86efac;
+    }
+    .custom-checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+      background: #ffffff;
+    }
+    .custom-checkbox.checked {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+    .tab-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-4xl mx-auto px-4 py-5 sm:px-6 sm:py-7">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800">
+            UPSC CSE 2027
+          </span>
+          <span class="text-xs text-slate-500 font-medium">Mon – Sat Study Targets</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-1">
+          Daily Study Checklist &amp; Records
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          Export CSV
+        </button>
+        <button id="btnExportJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          Backup JSON
+        </button>
+        <label for="inputImportJson" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12"/></svg>
+          Restore
+        </label>
+        <input id="inputImportJson" type="file" accept="application/json,.json" class="hidden" />
+      </div>
+    </header>
+
+    <!-- KPI Summary Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Selected Day</div>
+        <div id="kpiSessions" class="text-xl font-bold text-slate-900 mt-1">0 / 7</div>
+        <div id="kpiPct" class="text-xs font-medium text-emerald-600 mt-0.5">0% done</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Study Hours</div>
+        <div id="kpiHours" class="text-xl font-bold text-slate-900 mt-1">0.0 h</div>
+        <div class="text-xs text-slate-500 mt-0.5">of 12.9 h target</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Active Streak</div>
+        <div id="kpiStreak" class="text-xl font-bold text-indigo-600 mt-1">1 day</div>
+        <div class="text-xs text-slate-500 mt-0.5">days logged</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Overall Avg</div>
+        <div id="kpiAvg" class="text-xl font-bold text-slate-900 mt-1">0%</div>
+        <div id="kpiTotalDays" class="text-xs text-slate-500 mt-0.5">1 day recorded</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-xl mb-5 w-full sm:w-fit">
+      <button type="button" data-tab="checklist" class="tab-btn active flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition">
+        Daily Checklist
+      </button>
+      <button type="button" data-tab="records" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition">
+        Records Log
+      </button>
+      <button type="button" data-tab="analytics" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition">
+        Trends &amp; Consistency
+      </button>
+    </nav>
+
+    <!-- TAB 1: DAILY CHECKLIST -->
+    <main id="tab-checklist" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <button id="btnPrevDay" type="button" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600" title="Previous day">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <input id="datePicker" type="date" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btnNextDay" type="button" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600" title="Next day">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button id="btnToday" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100">
+              Today
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnMarkAll" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100">
+              Mark All Done
+            </button>
+            <button id="btnClearDay" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">
+              Reset Day
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="mt-4 mb-4">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1.5">
+            <span id="dayLabelText">Thursday, Nov 26, 2026</span>
+            <span id="progressLabel">0 of 7 sessions · 0.0 / 12.6 hrs</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Study Sessions List -->
+        <div id="sessionList" class="space-y-2.5"></div>
+
+        <!-- Daily Note -->
+        <div class="mt-5 pt-4 border-t border-slate-100">
+          <label for="dailyNotes" class="block text-xs font-semibold text-slate-600 mb-1.5">
+            End-of-Day Reflection / Topics Covered
+          </label>
+          <textarea id="dailyNotes" rows="2" placeholder="E.g., Completed Polity Fundamental Rights, Hindu editorial notes, Optional Paper 1..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: RECORDS LOG -->
+    <section id="tab-records" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Saved Daily Records</h2>
+            <p class="text-xs text-slate-500">Click any date to open and edit its checklist.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="filterRecords" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 bg-white">
+              <option value="all">All Recorded Days</option>
+              <option value="complete">100% Completed (7/7)</option>
+              <option value="partial">Partial Progress</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                <th class="py-2.5 pr-3">Date</th>
+                <th class="py-2.5 px-3">Sessions</th>
+                <th class="py-2.5 px-3">Hours</th>
+                <th class="py-2.5 px-3">Completion</th>
+                <th class="py-2.5 pl-3">Notes</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANALYTICS -->
+    <section id="tab-analytics" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900 mb-1">Daily Study Hours (Recent Days)</h2>
+        <p class="text-xs text-slate-500 mb-4">Target: 12.9 hours/day across 7 study sessions</p>
+        <div class="relative h-64">
+          <canvas id="hoursChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900 mb-1">Session-Wise Consistency</h2>
+        <p class="text-xs text-slate-500 mb-4">Completion rate for each study block across all recorded days</p>
+        <div id="consistencyBars" class="space-y-3"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const TODAY_STR = '2026-11-26';
+    const STORAGE_KEY = 'upsc_daily_study_records_v1';
+
+    const SESSIONS = [
+      { id: '1', time: '6:10 – 7:30 AM', label: 'New Books / Static', minutes: 80, durationText: '1 hr 20 min', tag: 'Static' },
+      { id: '2', time: '9:00 – 11:00 AM', label: 'Newspaper', minutes: 120, durationText: '2 hrs (adjusted)', tag: 'Current Affairs' },
+      { id: '3', time: '11:00 AM – 1:00 PM', label: 'GS (General Studies)', minutes: 120, durationText: '2 hrs', tag: 'GS' },
+      { id: '4', time: '2:00 – 5:00 PM', label: 'Mains / Prelims Test + Analysis', minutes: 180, durationText: '3 hrs', tag: 'Testing' },
+      { id: '5', time: '5:15 – 8:00 PM', label: 'Optional Reading', minutes: 165, durationText: '2 hrs 45 min', tag: 'Optional' },
+      { id: '6', time: '9:00 – 10:00 PM', label: 'Optional Writing', minutes: 60, durationText: '1 hr', tag: 'Writing' },
+      { id: '7', time: '10:00 – 10:50 PM', label: 'Active Recall + Revision of past readings', minutes: 50, durationText: '50 min', tag: 'Revision' }
+    ];
+
+    const TOTAL_MINUTES = SESSIONS.reduce((acc, s) => acc + s.minutes, 0); // 755 min = 12.58 hrs
+
+    let state = {
+      selectedDate: TODAY_STR,
+      records: {}
+    };
+
+    let hoursChartInstance = null;
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.records = parsed;
+          }
+        }
+      } catch (e) {
+        // Fallback to in-memory state if storage is unavailable
+      }
+      // Seed today's record with the user's checked items if not already stored
+      if (!state.records[TODAY_STR]) {
+        state.records[TODAY_STR] = {
+          completed: { '2': true, '3': true },
+          notes: ''
+        };
+        saveRecords();
+      }
+    }
+
+    function saveRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function getDayRecord(dateStr) {
+      if (!state.records[dateStr]) {
+        state.records[dateStr] = { completed: {}, notes: '' };
+      }
+      return state.records[dateStr];
+    }
+
+    function calcDayStats(record) {
+      const completedMap = (record && record.completed) || {};
+      let count = 0;
+      let mins = 0;
+      SESSIONS.forEach((s) => {
+        if (completedMap[s.id]) {
+          count += 1;
+          mins += s.minutes;
+        }
+      });
+      const pct = Math.round((count / SESSIONS.length) * 100);
+      const hrs = +(mins / 60).toFixed(1);
+      return { count, mins, hrs, pct };
+    }
+
+    function formatDisplayDate(dateStr) {
+      const parts = dateStr.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    function shiftDate(dateStr, deltaDays) {
+      const parts = dateStr.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      d.setDate(d.getDate() + deltaDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    function updateKpis() {
+      const rec = getDayRecord(state.selectedDate);
+      const stats = calcDayStats(rec);
+      document.getElementById('kpiSessions').textContent = `${stats.count} / ${SESSIONS.length}`;
+      document.getElementById('kpiPct').textContent = `${stats.pct}% done`;
+      document.getElementById('kpiHours').textContent = `${stats.hrs.toFixed(1)} h`;
+
+      const recordedDates = Object.keys(state.records).filter((d) => {
+        const r = state.records[d];
+        return calcDayStats(r).count > 0 || (r.notes && r.notes.trim().length > 0);
+      }).sort();
+
+      const totalDays = Math.max(recordedDates.length, 1);
+      let sumPct = 0;
+      recordedDates.forEach((d) => {
+        sumPct += calcDayStats(state.records[d]).pct;
+      });
+      const avgPct = recordedDates.length ? Math.round(sumPct / recordedDates.length) : 0;
+
+      // Calculate consecutive streak ending on TODAY_STR (or latest recorded active day)
+      let streak = 0;
+      let cursor = TODAY_STR;
+      while (state.records[cursor] && calcDayStats(state.records[cursor]).count > 0) {
+        streak += 1;
+        cursor = shiftDate(cursor, -1);
+      }
+
+      document.getElementById('kpiStreak').textContent = `${streak} ${streak === 1 ? 'day' : 'days'}`;
+      document.getElementById('kpiAvg').textContent = `${avgPct}%`;
+      document.getElementById('kpiTotalDays').textContent = `${recordedDates.length} ${recordedDates.length === 1 ? 'day' : 'days'} recorded`;
+    }
+
+    function renderChecklist() {
+      const dateStr = state.selectedDate;
+      const rec = getDayRecord(dateStr);
+      const stats = calcDayStats(rec);
+
+      document.getElementById('datePicker').value = dateStr;
+      document.getElementById('dayLabelText').textContent = formatDisplayDate(dateStr);
+      document.getElementById('progressLabel').textContent = `${stats.count} of ${SESSIONS.length} sessions · ${stats.hrs.toFixed(1)} / ${(TOTAL_MINUTES / 60).toFixed(1)} hrs`;
+      document.getElementById('progressBar').style.width = `${stats.pct}%`;
+      document.getElementById('dailyNotes').value = rec.notes || '';
+
+      const listEl = document.getElementById('sessionList');
+      listEl.innerHTML = '';
+
+      SESSIONS.forEach((session) => {
+        const isDone = Boolean(rec.completed[session.id]);
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = `session-card w-full text-left flex items-center justify-between gap-3 p-3.5 rounded-xl border ${isDone ? 'session-done' : 'bg-white border-slate-200'}`;
+        row.setAttribute('data-session-id', session.id);
+
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="custom-checkbox ${isDone ? 'checked' : ''}">
+              ${isDone ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold ${isDone ? 'line-through text-slate-500' : 'text-slate-900'} truncate">
+                ${session.label}
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">
+                ${session.time} · ${session.durationText}
+              </div>
+            </div>
+          </div>
+          <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+            ${session.tag}
+          </span>
+        `;
+
+        row.addEventListener('click', () => {
+          rec.completed[session.id] = !rec.completed[session.id];
+          saveRecords();
+          renderAll();
+        });
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderRecordsTable() {
+      const filter = document.getElementById('filterRecords').value;
+      const tbody = document.getElementById('recordsTableBody');
+      tbody.innerHTML = '';
+
+      const dates = Object.keys(state.records).sort((a, b) => b.localeCompare(a));
+      const filtered = dates.filter((d) => {
+        const stats = calcDayStats(state.records[d]);
+        if (filter === 'complete') return stats.count === SESSIONS.length;
+        if (filter === 'partial') return stats.count > 0 && stats.count < SESSIONS.length;
+        return stats.count > 0 || (state.records[d].notes && state.records[d].notes.trim() !== '');
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-xs text-slate-500">
+              No matching records found for this filter.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      filtered.forEach((d) => {
+        const rec = state.records[d];
+        const stats = calcDayStats(rec);
+        const badgeColor = stats.pct === 100
+          ? 'bg-emerald-100 text-emerald-800'
+          : stats.pct >= 50
+            ? 'bg-amber-100 text-amber-800'
+            : 'bg-slate-100 text-slate-700';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 cursor-pointer';
+        tr.innerHTML = `
+          <td class="py-3 pr-3 font-medium text-slate-900 whitespace-nowrap">${d}</td>
+          <td class="py-3 px-3 text-slate-700 whitespace-nowrap">${stats.count} / ${SESSIONS.length}</td>
+          <td class="py-3 px-3 text-slate-700 whitespace-nowrap">${stats.hrs.toFixed(1)} h</td>
+          <td class="py-3 px-3 whitespace-nowrap">
+            <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${badgeColor}">${stats.pct}%</span>
+          </td>
+          <td class="py-3 pl-3 text-xs text-slate-500 max-w-xs truncate">${rec.notes ? rec.notes : '—'}</td>
+        `;
+        tr.addEventListener('click', () => {
+          state.selectedDate = d;
+          switchTab('checklist');
+          renderAll();
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAnalytics() {
+      const dates = Object.keys(state.records)
+        .filter((d) => calcDayStats(state.records[d]).count > 0)
+        .sort()
+        .slice(-14);
+
+      const labels = dates.map((d) => d.slice(5)); // MM-DD
+      const hoursData = dates.map((d) => calcDayStats(state.records[d]).hrs);
+
+      const ctx = document.getElementById('hoursChart').getContext('2d');
+      if (hoursChartInstance) {
+        hoursChartInstance.destroy();
+      }
+
+      if (typeof Chart !== 'undefined') {
+        hoursChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels.length ? labels : [TODAY_STR.slice(5)],
+            datasets: [{
+              label: 'Hours Studied',
+              data: hoursData.length ? hoursData : [0],
+              backgroundColor: '#4f46e5',
+              borderRadius: 6,
+              maxBarThickness: 36
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                suggestedMax: 13,
+                title: { display: true, text: 'Hours' }
+              }
+            },
+            plugins: {
+              legend: { display: false }
+            }
+          }
+        });
+      }
+
+      // Session-wise consistency
+      const activeDates = Object.keys(state.records).filter((d) => calcDayStats(state.records[d]).count > 0);
+      const denom = Math.max(activeDates.length, 1);
+      const barsEl = document.getElementById('consistencyBars');
+      barsEl.innerHTML = '';
+
+      SESSIONS.forEach((s) => {
+        let doneCount = 0;
+        activeDates.forEach((d) => {
+          if (state.records[d].completed && state.records[d].completed[s.id]) {
+            doneCount += 1;
+          }
+        });
+        const pct = Math.round((doneCount / denom) * 100);
+        const item = document.createElement('div');
+        item.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-medium mb-1">
+            <span class="text-slate-800">${s.label} <span class="text-slate-400">(${s.time})</span></span>
+            <span class="text-slate-600">${doneCount}/${denom} (${pct}%)</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-600 rounded-full" style="width: ${pct}%"></div>
+          </div>
+        `;
+        barsEl.appendChild(item);
+      });
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-tab') === tabName;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('text-slate-700', !isActive);
+      });
+      document.getElementById('tab-checklist').classList.toggle('hidden', tabName !== 'checklist');
+      document.getElementById('tab-records').classList.toggle('hidden', tabName !== 'records');
+      document.getElementById('tab-analytics').classList.toggle('hidden', tabName !== 'analytics');
+
+      if (tabName === 'records') renderRecordsTable();
+      if (tabName === 'analytics') renderAnalytics();
+    }
+
+    function renderAll() {
+      updateKpis();
+      renderChecklist();
+      if (!document.getElementById('tab-records').classList.contains('hidden')) {
+        renderRecordsTable();
+      }
+      if (!document.getElementById('tab-analytics').classList.contains('hidden')) {
+        renderAnalytics();
+      }
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Event bindings
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchTab(btn.getAttribute('data-tab'));
+      });
+    });
+
+    document.getElementById('datePicker').addEventListener('change', (e) => {
+      if (e.target.value) {
+        state.selectedDate = e.target.value;
+        renderAll();
+      }
+    });
+
+    document.getElementById('btnPrevDay').addEventListener('click', () => {
+      state.selectedDate = shiftDate(state.selectedDate, -1);
+      renderAll();
+    });
+
+    document.getElementById('btnNextDay').addEventListener('click', () => {
+      state.selectedDate = shiftDate(state.selectedDate, 1);
+      renderAll();
+    });
+
+    document.getElementById('btnToday').addEventListener('click', () => {
+      state.selectedDate = TODAY_STR;
+      renderAll();
+    });
+
+    document.getElementById('btnMarkAll').addEventListener('click', () => {
+      const rec = getDayRecord(state.selectedDate);
+      SESSIONS.forEach((s) => {
+        rec.completed[s.id] = true;
+      });
+      saveRecords();
+      renderAll();
+      showToast('All 7 study sessions marked complete.');
+    });
+
+    document.getElementById('btnClearDay').addEventListener('click', () => {
+      const rec = getDayRecord(state.selectedDate);
+      rec.completed = {};
+      saveRecords();
+      renderAll();
+      showToast('Checklist reset for selected day.');
+    });
+
+    document.getElementById('dailyNotes').addEventListener('input', (e) => {
+      const rec = getDayRecord(state.selectedDate);
+      rec.notes = e.target.value;
+      saveRecords();
+    });
+
+    document.getElementById('filterRecords').addEventListener('change', renderRecordsTable);
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      downloadFile(`upsc_study_records_${TODAY_STR}.json`, JSON.stringify(state.records, null, 2), 'application/json');
+      showToast('JSON backup downloaded.');
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const headers = ['Date', 'Sessions Completed', 'Total Sessions', 'Hours Studied', 'Completion %', ...SESSIONS.map((s) => s.label), 'Notes'];
+      const rows = [headers.map((h) => `"${h.replace(/"/g, '""')}"`).join(',')];
+      Object.keys(state.records).sort().forEach((d) => {
+        const rec = state.records[d];
+        const stats = calcDayStats(rec);
+        const sessionFlags = SESSIONS.map((s) => (rec.completed && rec.completed[s.id] ? 'Yes' : 'No'));
+        const safeNotes = (rec.notes || '').replace(/"/g, '""').replace(/\r?\n/g, ' ');
+        const row = [d, stats.count, SESSIONS.length, stats.hrs.toFixed(1), `${stats.pct}%`, ...sessionFlags, safeNotes];
+        rows.push(row.map((v) => `"${String(v)}"`).join(','));
+      });
+      downloadFile(`upsc_study_records_${TODAY_STR}.csv`, rows.join('\n'), 'text/csv');
+      showToast('CSV record exported.');
+    });
+
+    document.getElementById('inputImportJson').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (imported && typeof imported === 'object') {
+            state.records = Object.assign({}, state.records, imported);
+            saveRecords();
+            renderAll();
+            showToast('Records restored from JSON backup.');
+          }
+        } catch (err) {
+          showToast('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    loadRecords();
+    renderAll();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
